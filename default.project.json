@@ -1,105 +1,18 @@
 {
-  "name": "JujutsuAscension",
+  "name": "Kage",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedFirst": {
-      "$className": "ReplicatedFirst",
-      "$ignoreUnknownInstances": true,
-      "LoadingScreen": {
-        "$path": "src/ReplicatedFirst/LoadingScreen.client.lua"
-      }
-    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "$ignoreUnknownInstances": true,
-      "ClanConfig": {
-        "$path": "src/ReplicatedStorage/ClanConfig.lua"
-      },
-      "CTConfig": {
-        "$path": "src/ReplicatedStorage/CTConfig.lua"
-      },
-      "CombatConfig": {
-        "$path": "src/ReplicatedStorage/CombatConfig.lua"
-      },
-      "AbilityConfig": {
-        "$path": "src/ReplicatedStorage/AbilityConfig.lua"
-      },
-      "ProgressionConfig": {
-        "$path": "src/ReplicatedStorage/ProgressionConfig.lua"
-      },
-      "EnemyConfig": {
-        "$path": "src/ReplicatedStorage/EnemyConfig.lua"
-      },
-      "ItemConfig": {
-        "$path": "src/ReplicatedStorage/ItemConfig.lua"
-      },
-      "QuestConfig": {
-        "$path": "src/ReplicatedStorage/QuestConfig.lua"
-      },
-      "DailyConfig": {
-        "$path": "src/ReplicatedStorage/DailyConfig.lua"
-      },
-      "MonetizationConfig": {
-        "$path": "src/ReplicatedStorage/MonetizationConfig.lua"
-      },
-      "SoundConfig": {
-        "$path": "src/ReplicatedStorage/SoundConfig.lua"
-      },
-      "SoundPlayer": {
-        "$path": "src/ReplicatedStorage/SoundPlayer.lua"
-      }
+      "KageConfig": { "$path": "src/ReplicatedStorage/KageConfig.lua" },
+      "SpecialConfig": { "$path": "src/ReplicatedStorage/SpecialConfig.lua" }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "$ignoreUnknownInstances": true,
-      "PlayerData": {
-        "$path": "src/ServerScriptService/PlayerData.lua"
-      },
-      "Remotes": {
-        "$path": "src/ServerScriptService/Remotes.lua"
-      },
-      "CombatCore": {
-        "$path": "src/ServerScriptService/CombatCore.lua"
-      },
-      "CodesConfig": {
-        "$path": "src/ServerScriptService/CodesConfig.lua"
-      },
-      "SpinServer": {
-        "$path": "src/ServerScriptService/SpinServer.server.lua"
-      },
-      "CodesServer": {
-        "$path": "src/ServerScriptService/CodesServer.server.lua"
-      },
-      "CombatServer": {
-        "$path": "src/ServerScriptService/CombatServer.server.lua"
-      },
-      "EnemyServer": {
-        "$path": "src/ServerScriptService/EnemyServer.server.lua"
-      },
-      "StateServer": {
-        "$path": "src/ServerScriptService/StateServer.server.lua"
-      },
-      "InventoryServer": {
-        "$path": "src/ServerScriptService/InventoryServer.server.lua"
-      },
-      "QuestServer": {
-        "$path": "src/ServerScriptService/QuestServer.server.lua"
-      },
-      "DailyServer": {
-        "$path": "src/ServerScriptService/DailyServer.server.lua"
-      },
-      "MonetizationServer": {
-        "$path": "src/ServerScriptService/MonetizationServer.server.lua"
-      },
-      "LeaderboardServer": {
-        "$path": "src/ServerScriptService/LeaderboardServer.server.lua"
-      },
-      "TradeServer": {
-        "$path": "src/ServerScriptService/TradeServer.server.lua"
-      },
-      "AdminServer": {
-        "$path": "src/ServerScriptService/AdminServer.server.lua"
-      }
+      "PlayerData": { "$path": "src/ServerScriptService/PlayerData.lua" },
+      "SlotServer": { "$path": "src/ServerScriptService/SlotServer.server.lua" }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
@@ -107,12 +20,7 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$ignoreUnknownInstances": true,
-        "CombatClient": {
-          "$path": "src/StarterPlayerScripts/CombatClient.client.lua"
-        },
-        "GameUI": {
-          "$path": "src/StarterPlayerScripts/GameUI.client.lua"
-        }
+        "MainMenu": { "$path": "src/StarterPlayerScripts/MainMenu.client.lua" }
       }
     }
   }
