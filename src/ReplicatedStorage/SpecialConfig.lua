@@ -18,11 +18,11 @@
 local SpecialConfig = {}
 
 SpecialConfig.Rarities = {
-	{ Name = "Common", Chance = 45, Color = Color3.fromRGB(170, 170, 175) },
-	{ Name = "Uncommon", Chance = 30, Color = Color3.fromRGB(90, 210, 110) },
-	{ Name = "Rare", Chance = 16, Color = Color3.fromRGB(70, 150, 255) },
-	{ Name = "Legendary", Chance = 8, Color = Color3.fromRGB(255, 190, 50) },
-	{ Name = "Mythical", Chance = 1, Color = Color3.fromRGB(255, 50, 90) },
+	{ Name = "Common", Chance = 50, Color = Color3.fromRGB(170, 170, 175) },
+	{ Name = "Uncommon", Chance = 25, Color = Color3.fromRGB(90, 210, 110) },
+	{ Name = "Rare", Chance = 20, Color = Color3.fromRGB(70, 150, 255) },
+	{ Name = "Legendary", Chance = 4.5, Color = Color3.fromRGB(255, 190, 50) },
+	{ Name = "Mythical", Chance = 0.5, Color = Color3.fromRGB(255, 50, 90) },
 }
 
 SpecialConfig.Specials = {
@@ -119,6 +119,24 @@ function SpecialConfig.GetSpecial(name)
 		end
 	end
 	return nil
+end
+
+-- All the Specials of one rarity
+function SpecialConfig.InRarity(rarityName)
+	local list = {}
+	for _, special in SpecialConfig.Specials do
+		if special.Rarity == rarityName then
+			table.insert(list, special)
+		end
+	end
+	return list
+end
+
+-- The percent chance of one exact Special (its rarity's chance shared by everything in it)
+function SpecialConfig.ChanceOf(special)
+	local rarity = SpecialConfig.GetRarity(special.Rarity)
+	local shared = #SpecialConfig.InRarity(special.Rarity)
+	return rarity and shared > 0 and rarity.Chance / shared or 0
 end
 
 return SpecialConfig

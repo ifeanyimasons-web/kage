@@ -7,7 +7,11 @@
       "$ignoreUnknownInstances": true,
       "KageConfig": { "$path": "src/ReplicatedStorage/KageConfig.lua" },
       "SpecialConfig": { "$path": "src/ReplicatedStorage/SpecialConfig.lua" },
-      "PixelIcons": { "$path": "src/ReplicatedStorage/PixelIcons.lua" }
+      "PixelIcons": { "$path": "src/ReplicatedStorage/PixelIcons.lua" },
+      "CreatorConfig": { "$path": "src/ReplicatedStorage/CreatorConfig.lua" },
+      "HairStyles": { "$path": "src/ReplicatedStorage/HairStyles.lua" },
+      "FaceArt": { "$path": "src/ReplicatedStorage/FaceArt.lua" },
+      "CharacterBuilder": { "$path": "src/ReplicatedStorage/CharacterBuilder.lua" }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
@@ -21,6 +25,9 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$ignoreUnknownInstances": true,
+        "UIKit": { "$path": "src/StarterPlayerScripts/UIKit.lua" },
+        "NinjaPreview": { "$path": "src/StarterPlayerScripts/NinjaPreview.lua" },
+        "CreatorUI": { "$path": "src/StarterPlayerScripts/CreatorUI.lua" },
         "MainMenu": { "$path": "src/StarterPlayerScripts/MainMenu.client.lua" }
       }
     }

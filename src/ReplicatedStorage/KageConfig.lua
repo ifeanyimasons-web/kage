@@ -28,6 +28,8 @@ KageConfig.SpinCooldown = 1.5 -- seconds between spins
 
 ---------------------------------------------------------------------
 -- FACTIONS (picked once per slot)
+-- SpawnName: put a part with this name anywhere in Workspace and players of that side spawn on it.
+-- Until you do, a plain platform is made at SpawnPosition so the game still works.
 -- PixelIcon: which drawing from PixelIcons shows on the faction card.
 -- Icon: your own picture instead. Upload it as a Decal and paste its ID here,
 -- e.g. Icon = "rbxassetid://123456". Leave "" to use the PixelIcon.
@@ -37,6 +39,9 @@ KageConfig.Factions = {
 		Name = "Shinobi",
 		Description = "A ninja of the Hidden Villages. Protect your village and rise to become Kage.",
 		Color = Color3.fromRGB(80, 170, 255),
+		PlaceName = "Hidden Leaf",
+		SpawnName = "HiddenLeafSpawn",
+		SpawnPosition = Vector3.new(-2000, 100, 0),
 		PixelIcon = "Shinobi",
 		Icon = "",
 	},
@@ -44,6 +49,9 @@ KageConfig.Factions = {
 		Name = "Akatsuki",
 		Description = "A rogue ninja of the Akatsuki. Hunt the tailed beasts and bend the world to your will.",
 		Color = Color3.fromRGB(220, 40, 50),
+		PlaceName = "Akatsuki Hideout",
+		SpawnName = "AkatsukiSpawn",
+		SpawnPosition = Vector3.new(2000, 100, 0),
 		PixelIcon = "Akatsuki",
 		Icon = "",
 	},

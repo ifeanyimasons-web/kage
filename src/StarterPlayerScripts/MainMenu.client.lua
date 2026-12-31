@@ -1,10 +1,9 @@
 -- MainMenu (LocalScript, StarterPlayerScripts)
--- The KAGE title screen, the save slots, Shinobi/Akatsuki pick and the Special spin.
+-- The KAGE title screen and the save slots. New characters are made in CreatorUI.
 -- Also a small in-game HUD (chakra bar + MENU button to go back to your slots).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
@@ -15,7 +14,8 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local KageConfig = require(ReplicatedStorage:WaitForChild("KageConfig"))
 local SpecialConfig = require(ReplicatedStorage:WaitForChild("SpecialConfig"))
-local PixelIcons = require(ReplicatedStorage:WaitForChild("PixelIcons"))
+local UIKit = require(script.Parent:WaitForChild("UIKit"))
+local CreatorUI = require(script.Parent:WaitForChild("CreatorUI"))
 local remotes = ReplicatedStorage:WaitForChild("KageRemotes")
 local request = remotes:WaitForChild("Request", 15)
 if not request then
@@ -34,89 +34,17 @@ if KageConfig.LogoSize == nil then
 end
 
 local TITLE_FONT = KageConfig.TitleFont or Enum.Font.Bangers
-local UI_FONT = Enum.Font.GothamBold
-local BODY_FONT = Enum.Font.Gotham
-
-local DARK = Color3.fromRGB(14, 12, 16)
-local PANEL = Color3.fromRGB(28, 24, 30)
-local ORANGE = Color3.fromRGB(255, 130, 30)
-local WHITE = Color3.new(1, 1, 1)
-local GREY = Color3.fromRGB(160, 160, 165)
+local UI_FONT = UIKit.UI_FONT
+local DARK, PANEL, ORANGE = UIKit.DARK, UIKit.PANEL, UIKit.ORANGE
+local WHITE, GREY = UIKit.WHITE, UIKit.GREY
+local make, corner, stroke = UIKit.make, UIKit.corner, UIKit.stroke
+local label, button, tween = UIKit.label, UIKit.button, UIKit.tween
 
 local state = {
 	Slots = {},
 	MaxSlots = KageConfig.FreeSlots,
 	Busy = false,
 }
-
----------------------------------------------------------------------
--- UI HELPERS
----------------------------------------------------------------------
-local function make(className, props, children)
-	local instance = Instance.new(className)
-	for k, v in props or {} do
-		instance[k] = v
-	end
-	for _, child in children or {} do
-		child.Parent = instance
-	end
-	return instance
-end
-
-local function corner(radius)
-	return make("UICorner", { CornerRadius = UDim.new(0, radius or 10) })
-end
-
-local function stroke(color, thickness)
-	return make("UIStroke", {
-		Color = color or WHITE,
-		Thickness = thickness or 2,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	})
-end
-
-local function label(props)
-	local base = {
-		BackgroundTransparency = 1,
-		TextColor3 = WHITE,
-		Font = UI_FONT,
-		TextScaled = true,
-	}
-	for k, v in props do
-		base[k] = v
-	end
-	return make("TextLabel", base)
-end
-
-local function button(text, color, props)
-	local base = {
-		Text = text,
-		BackgroundColor3 = color or ORANGE,
-		TextColor3 = WHITE,
-		Font = UI_FONT,
-		TextScaled = true,
-		AutoButtonColor = true,
-	}
-	for k, v in props or {} do
-		base[k] = v
-	end
-	return make("TextButton", base, {
-		corner(8),
-		make("UITextSizeConstraint", { MaxTextSize = 26 }),
-		make("UIPadding", {
-			PaddingTop = UDim.new(0.18, 0),
-			PaddingBottom = UDim.new(0.18, 0),
-			PaddingLeft = UDim.new(0, 8),
-			PaddingRight = UDim.new(0, 8),
-		}),
-	})
-end
-
-local function tween(instance, time, goal, style)
-	local t = TweenService:Create(instance, TweenInfo.new(time, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
-	t:Play()
-	return t
-end
 
 local function rarityColor(name)
 	local rarity = SpecialConfig.GetRarity(name)
@@ -173,7 +101,7 @@ local function toast(text, color)
 		Text = text,
 		Size = UDim2.new(1, 0, 0, 34),
 		BackgroundColor3 = Color3.fromRGB(10, 10, 12),
-		BackgroundTransparency = 0.25,
+		BackgroundTransparency = 0.05,
 		TextColor3 = color or WHITE,
 		ZIndex = 50,
 		Parent = toastHolder,
@@ -363,156 +291,6 @@ local backToTitle = button("BACK", Color3.fromRGB(60, 56, 64), {
 })
 
 ---------------------------------------------------------------------
--- FACTION PICK SCREEN
----------------------------------------------------------------------
-local factionScreen = make("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Visible = false,
-	Parent = background,
-})
-
-label({
-	Text = "CHOOSE YOUR PATH",
-	Font = TITLE_FONT,
-	Size = UDim2.fromScale(0.6, 0.09),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.06),
-	Parent = factionScreen,
-})
-
-local factionRow = make("Frame", {
-	Size = UDim2.fromScale(0.8, 0.6),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.2),
-	BackgroundTransparency = 1,
-	Parent = factionScreen,
-}, {
-	make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		Padding = UDim.new(0.04, 0),
-	}),
-})
-
-local factionBack = button("BACK", Color3.fromRGB(60, 56, 64), {
-	Size = UDim2.fromScale(0.12, 0.06),
-	Position = UDim2.fromScale(0.03, 0.9),
-	Parent = factionScreen,
-})
-
----------------------------------------------------------------------
--- SPIN SCREEN
----------------------------------------------------------------------
-local spinScreen = make("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Visible = false,
-	Parent = background,
-})
-
-local spinHeader = label({
-	Text = "SLOT 1",
-	Font = TITLE_FONT,
-	Size = UDim2.fromScale(0.6, 0.08),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.05),
-	Parent = spinScreen,
-})
-
-local spinCard = make("Frame", {
-	Size = UDim2.fromScale(0.42, 0.42),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.16),
-	BackgroundColor3 = PANEL,
-	Parent = spinScreen,
-}, { corner(14) })
-local spinStroke = stroke(GREY, 3)
-spinStroke.Parent = spinCard
-
-local spinRarity = label({
-	Text = "COMMON",
-	Size = UDim2.fromScale(0.8, 0.12),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.08),
-	Parent = spinCard,
-})
-local spinName = label({
-	Text = "None",
-	Font = TITLE_FONT,
-	Size = UDim2.fromScale(0.9, 0.3),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.24),
-	Parent = spinCard,
-})
-local spinDescription = label({
-	Text = "",
-	Font = BODY_FONT,
-	TextColor3 = Color3.fromRGB(210, 210, 215),
-	TextWrapped = true,
-	Size = UDim2.fromScale(0.88, 0.22),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.58),
-	Parent = spinCard,
-})
-local spinNatures = label({
-	Text = "",
-	Font = UI_FONT,
-	TextColor3 = ORANGE,
-	Size = UDim2.fromScale(0.88, 0.09),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.84),
-	Parent = spinCard,
-})
-
-local spinsLeft = label({
-	Text = "Spins: 10",
-	TextColor3 = GREY,
-	Size = UDim2.fromScale(0.3, 0.04),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.6),
-	Parent = spinScreen,
-})
-
-local spinButton = button("SPIN", ORANGE, {
-	Size = UDim2.fromScale(0.18, 0.075),
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.49, 0.66),
-	Font = TITLE_FONT,
-	Parent = spinScreen,
-})
-local playButton = button("PLAY", Color3.fromRGB(60, 170, 90), {
-	Size = UDim2.fromScale(0.18, 0.075),
-	Position = UDim2.fromScale(0.51, 0.66),
-	Font = TITLE_FONT,
-	Parent = spinScreen,
-})
-
--- Odds list
-local oddsText = {}
-for _, rarity in SpecialConfig.Rarities do
-	table.insert(
-		oddsText,
-		('<font color="#%s">%s %s%%</font>'):format(rarity.Color:ToHex(), rarity.Name, tostring(rarity.Chance))
-	)
-end
-label({
-	Text = table.concat(oddsText, "   "),
-	RichText = true,
-	Font = UI_FONT,
-	Size = UDim2.fromScale(0.7, 0.035),
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.fromScale(0.5, 0.77),
-	Parent = spinScreen,
-})
-
-local spinBack = button("BACK", Color3.fromRGB(60, 56, 64), {
-	Size = UDim2.fromScale(0.12, 0.06),
-	Position = UDim2.fromScale(0.03, 0.9),
-	Parent = spinScreen,
-})
-
----------------------------------------------------------------------
 -- HUD (in game)
 ---------------------------------------------------------------------
 local hud = make("ScreenGui", {
@@ -576,19 +354,20 @@ local function refreshHud()
 		rarityColor(player:GetAttribute("SpecialRarity") or "Common"):ToHex(),
 		special
 	)
+	local clan = player:GetAttribute("Clan")
+	if clan then
+		hudInfo.Text ..= "  ·  " .. clan
+	end
 end
 player:GetAttributeChangedSignal("Special"):Connect(refreshHud)
 player:GetAttributeChangedSignal("Faction"):Connect(refreshHud)
+player:GetAttributeChangedSignal("Clan"):Connect(refreshHud)
 
 ---------------------------------------------------------------------
 -- SCREENS
 ---------------------------------------------------------------------
-local currentSlot = nil
-
 local function showScreen(screen)
-	for _, s in { slotsScreen, factionScreen, spinScreen } do
-		s.Visible = s == screen
-	end
+	slotsScreen.Visible = screen == slotsScreen
 	local onTitle = screen == nil
 	logo.Visible = onTitle
 	pressPlay.Visible = onTitle
@@ -617,7 +396,7 @@ local function call(action, ...)
 	return reply
 end
 
-local renderSlots, openSpin, openFaction
+local renderSlots, openCreator, playSlot
 
 local function natureText(slot)
 	local parts = {}
@@ -658,6 +437,7 @@ function renderSlots()
 			local faction = KageConfig.GetFaction(slot.Faction)
 			local special = SpecialConfig.GetSpecial(slot.Special)
 			local rarity = special and special.Rarity or "Common"
+			local finished = slot.Finished == true
 			stroke(faction and faction.Color or GREY, 3).Parent = card
 
 			label({
@@ -694,7 +474,7 @@ function renderSlots()
 				Parent = card,
 			})
 			label({
-				Text = "Spins: " .. (slot.Spins or 0),
+				Text = finished and ((slot.Clan or "No") .. " clan") or "Not finished yet",
 				TextColor3 = GREY,
 				Size = UDim2.fromScale(0.8, 0.05),
 				AnchorPoint = Vector2.new(0.5, 0),
@@ -702,14 +482,18 @@ function renderSlots()
 				Parent = card,
 			})
 
-			local select = button("SELECT", ORANGE, {
+			local select = button(finished and "PLAY" or "CONTINUE", finished and UIKit.GREEN or ORANGE, {
 				Size = UDim2.fromScale(0.8, 0.12),
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.fromScale(0.5, 0.7),
 				Parent = card,
 			})
 			select.Activated:Connect(function()
-				openSpin(index)
+				if finished then
+					playSlot(index)
+				else
+					openCreator(index)
+				end
 			end)
 
 			local delete = button("DELETE", Color3.fromRGB(150, 40, 45), {
@@ -735,7 +519,9 @@ function renderSlots()
 					return
 				end
 				state.Busy = true
-				applyReply(call("DeleteSlot", index))
+				if applyReply(call("DeleteSlot", index)) then
+					CreatorUI.Forget(index)
+				end
 				state.Busy = false
 				renderSlots()
 			end)
@@ -756,177 +542,56 @@ function renderSlots()
 				Parent = card,
 			})
 			create.Activated:Connect(function()
-				openFaction(index)
+				openCreator(index)
 			end)
 		end
 	end
 end
-
--- Faction cards
-for _, faction in KageConfig.Factions do
-	local card = make("Frame", {
-		Size = UDim2.fromScale(0.42, 1),
-		BackgroundColor3 = PANEL,
-		Parent = factionRow,
-	}, { corner(16), stroke(faction.Color, 3) })
-	make("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new(faction.Color:Lerp(PANEL, 0.75), PANEL),
-		Parent = card,
-	})
-	label({
-		Text = faction.Name:upper(),
-		Font = TITLE_FONT,
-		TextColor3 = faction.Color,
-		Size = UDim2.fromScale(0.9, 0.18),
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.08),
-		Parent = card,
-	})
-	local hasPicture = type(faction.Icon) == "string" and faction.Icon ~= ""
-	local hasPixels = not hasPicture and PixelIcons.Icons[faction.PixelIcon or ""] ~= nil
-	local hasIcon = hasPicture or hasPixels
-	if hasPixels then
-		local rows = PixelIcons.Icons[faction.PixelIcon].Rows
-		local holder = make("Frame", {
-			Size = UDim2.fromScale(0.36 * #rows[1] / #rows, 0.36),
-			SizeConstraint = Enum.SizeConstraint.RelativeYY,
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0.27),
-			BackgroundTransparency = 1,
-			Parent = card,
-		})
-		PixelIcons.Draw(faction.PixelIcon, holder)
-	elseif hasPicture then
-		-- Round picture under the name (set Icon in KageConfig.Factions)
-		local frame = make("Frame", {
-			Size = UDim2.fromScale(0.36, 0.36),
-			SizeConstraint = Enum.SizeConstraint.RelativeYY,
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0.27),
-			BackgroundColor3 = Color3.fromRGB(10, 10, 12),
-			Parent = card,
-		}, { make("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(faction.Color, 3) })
-		make("ImageLabel", {
-			Image = faction.Icon,
-			ScaleType = Enum.ScaleType.Crop,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			Parent = frame,
-		}, { make("UICorner", { CornerRadius = UDim.new(1, 0) }) })
-	end
-	label({
-		Text = faction.Description,
-		Font = BODY_FONT,
-		TextWrapped = true,
-		Size = UDim2.fromScale(0.85, hasIcon and 0.14 or 0.4),
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, hasIcon and 0.65 or 0.32),
-		Parent = card,
-	})
-	local choose = button("CHOOSE", faction.Color, {
-		Size = UDim2.fromScale(0.7, 0.12),
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.8),
-		Parent = card,
-	})
-	choose.Activated:Connect(function()
-		if state.Busy or not currentSlot then
-			return
-		end
-		state.Busy = true
-		local ok = applyReply(call("CreateSlot", currentSlot, faction.Name))
-		state.Busy = false
-		if ok then
-			openSpin(currentSlot)
-		end
-	end)
-end
-
-local function showSlotOnCard(slot)
-	local special = SpecialConfig.GetSpecial(slot.Special) or SpecialConfig.Specials[1]
-	local color = rarityColor(special.Rarity)
-	spinRarity.Text = special.Rarity:upper()
-	spinRarity.TextColor3 = color
-	spinName.Text = special.Name
-	spinName.TextColor3 = color
-	spinStroke.Color = color
-	spinDescription.Text = special.Description
-	spinNatures.RichText = true
-	spinNatures.Text = "Chakra natures: " .. natureText(slot)
-	spinsLeft.Text = "Spins: " .. (slot.Spins or 0)
-	local faction = KageConfig.GetFaction(slot.Faction)
-	spinHeader.Text = ("SLOT %d  ·  %s"):format(currentSlot, (slot.Faction or ""):upper())
-	spinHeader.TextColor3 = faction and faction.Color or WHITE
-end
-
-function openFaction(index)
-	currentSlot = index
-	showScreen(factionScreen)
-end
-
-function openSpin(index)
-	currentSlot = index
-	local slot = state.Slots[tostring(index)]
-	if not slot then
-		return
-	end
-	showSlotOnCard(slot)
-	showScreen(spinScreen)
-end
-
--- The spin: flick through random Specials, slow down, land on the result
-local function playSpinAnimation(finalName)
-	local pool = SpecialConfig.Specials
-	local delay = 0.05
-	for _ = 1, 22 do
-		local pick = pool[math.random(#pool)]
-		local color = rarityColor(pick.Rarity)
-		spinName.Text = pick.Name
-		spinName.TextColor3 = color
-		spinRarity.Text = pick.Rarity:upper()
-		spinRarity.TextColor3 = color
-		spinStroke.Color = color
-		spinDescription.Text = ""
-		spinNatures.Text = ""
-		task.wait(delay)
-		delay *= 1.12
-	end
-	local special = SpecialConfig.GetSpecial(finalName)
-	if special then
-		local scale = make("UIScale", { Scale = 1.15, Parent = spinCard })
-		tween(scale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
-		task.delay(0.4, function()
-			scale:Destroy()
-		end)
-	end
-end
-
-spinButton.Activated:Connect(function()
-	if state.Busy or not currentSlot then
-		return
-	end
-	state.Busy = true
-	local reply = call("Spin", currentSlot)
-	if reply and reply.Ok then
-		state.Slots = reply.Slots
-		playSpinAnimation(reply.Special)
-		local slot = state.Slots[tostring(currentSlot)]
-		if slot then
-			showSlotOnCard(slot)
-		end
-		toast(("You got %s (%s)!"):format(reply.Special, reply.Rarity), rarityColor(reply.Rarity))
-	else
-		applyReply(reply)
-	end
-	state.Busy = false
-end)
 
 local function enterGame()
 	gui.Enabled = false
 	blur.Enabled = false
 	hud.Enabled = true
 	refreshHud()
+end
+
+function playSlot(index)
+	if state.Busy then
+		return
+	end
+	state.Busy = true
+	local reply = call("Play", index)
+	state.Busy = false
+	if applyReply(reply) then
+		enterGame()
+		toast("Welcome to the " .. reply.Place, ORANGE)
+	end
+end
+
+function openCreator(index)
+	background.Visible = false
+	blur.Enabled = false
+	CreatorUI.Open(index, {
+		-- Sends a request and remembers the new slots. Gives back the reply, or nil if it failed.
+		Call = function(action, ...)
+			local reply = call(action, ...)
+			return applyReply(reply) and reply or nil
+		end,
+		Toast = toast,
+		GetSlot = function(slotIndex)
+			return state.Slots[tostring(slotIndex)]
+		end,
+		Exit = function()
+			background.Visible = true
+			blur.Enabled = true
+			renderSlots()
+		end,
+		Play = function(reply)
+			background.Visible = true
+			enterGame()
+			toast("Welcome to the " .. reply.Place, ORANGE)
+		end,
+	})
 end
 
 local function backToMenu()
@@ -939,18 +604,6 @@ local function backToMenu()
 	renderSlots()
 	showScreen(slotsScreen)
 end
-
-playButton.Activated:Connect(function()
-	if state.Busy or not currentSlot then
-		return
-	end
-	state.Busy = true
-	local ok = applyReply(call("Play", currentSlot))
-	state.Busy = false
-	if ok then
-		enterGame()
-	end
-end)
 
 menuButton.Activated:Connect(backToMenu)
 
@@ -969,13 +622,6 @@ end)
 
 backToTitle.Activated:Connect(function()
 	showScreen(nil)
-end)
-factionBack.Activated:Connect(function()
-	showScreen(slotsScreen)
-end)
-spinBack.Activated:Connect(function()
-	renderSlots()
-	showScreen(slotsScreen)
 end)
 
 showScreen(nil)

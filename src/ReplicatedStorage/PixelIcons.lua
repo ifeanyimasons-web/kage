@@ -100,15 +100,13 @@ PixelIcons.Icons = {
 	},
 }
 
--- Draws the icon inside parent, filling it. Returns false if there's no icon with that name.
-function PixelIcons.Draw(name, parent)
-	local icon = PixelIcons.Icons[name]
-	if not icon then
-		return false
-	end
-	local height = #icon.Rows
-	local width = #icon.Rows[1]
-	for y, row in icon.Rows do
+-- Draws rows of letters into parent, on a grid of gridWidth x gridHeight pixels.
+-- offsetX / offsetY move the drawing inside that grid.
+function PixelIcons.DrawRows(rows, palette, parent, gridWidth, gridHeight, offsetX, offsetY)
+	offsetX = offsetX or 0
+	offsetY = offsetY or 0
+	for y, row in rows do
+		local width = #row
 		local x = 1
 		while x <= width do
 			local letter = row:sub(x, x)
@@ -117,19 +115,28 @@ function PixelIcons.Draw(name, parent)
 			while last < width and row:sub(last + 1, last + 1) == letter do
 				last += 1
 			end
-			local color = icon.Palette[letter]
+			local color = palette[letter]
 			if color then
 				local pixel = Instance.new("Frame")
 				pixel.BorderSizePixel = 0
 				pixel.BackgroundColor3 = color
-				pixel.Position = UDim2.fromScale((x - 1) / width, (y - 1) / height)
+				pixel.Position = UDim2.fromScale((offsetX + x - 1) / gridWidth, (offsetY + y - 1) / gridHeight)
 				-- 1 extra screen pixel hides the gaps between frames
-				pixel.Size = UDim2.new((last - x + 1) / width, 1, 1 / height, 1)
+				pixel.Size = UDim2.new((last - x + 1) / gridWidth, 1, 1 / gridHeight, 1)
 				pixel.Parent = parent
 			end
 			x = last + 1
 		end
 	end
+end
+
+-- Draws the icon inside parent, filling it. Returns false if there's no icon with that name.
+function PixelIcons.Draw(name, parent)
+	local icon = PixelIcons.Icons[name]
+	if not icon then
+		return false
+	end
+	PixelIcons.DrawRows(icon.Rows, icon.Palette, parent, #icon.Rows[1], #icon.Rows)
 	return true
 end
 
