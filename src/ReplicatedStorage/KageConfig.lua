@@ -12,6 +12,7 @@ KageConfig.LogoKatakana = "カ　ゲ" -- "Kage" in katakana, under the name
 -- Made your own logo picture? Upload it as a Decal and paste its ID here, e.g. "rbxassetid://123456".
 -- It replaces the text logo.
 KageConfig.LogoImage = ""
+KageConfig.LogoSize = 0.8 -- how much of the screen width the logo can fill (0.8 = 80%)
 
 ---------------------------------------------------------------------
 -- SLOTS

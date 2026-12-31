@@ -178,13 +178,25 @@ notifyRemote.OnClientEvent:Connect(toast)
 -- Gothic white lettering with a silver shine, a blade line and katakana underneath.
 -- If you make your own logo image, put its ID in KageConfig.LogoImage and it's used instead.
 ---------------------------------------------------------------------
+-- Roblox caps scaled text at 100 pixels, so the logo is built small and blown up with a UIScale
+local LOGO_W, LOGO_H = 360, 140
 local logo = make("Frame", {
-	Size = UDim2.fromScale(0.62, 0.34),
+	Size = UDim2.fromOffset(LOGO_W, LOGO_H),
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.33),
+	Position = UDim2.fromScale(0.5, 0.32),
 	BackgroundTransparency = 1,
 	Parent = background,
 })
+local logoScale = make("UIScale", { Parent = logo })
+local function fitLogo()
+	local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	-- Up to 80% of the screen width and 44% of its height
+	logoScale.Scale = math.max(0.5, math.min(view.X * KageConfig.LogoSize / LOGO_W, view.Y * 0.44 / LOGO_H))
+end
+fitLogo()
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitLogo)
+end
 
 local title -- the part that sways
 
@@ -206,7 +218,7 @@ else
 		TextColor3 = Color3.fromRGB(0, 0, 0),
 		TextTransparency = 0.35,
 		Size = UDim2.fromScale(1, 0.72),
-		Position = UDim2.new(0, 5, 0, 7),
+		Position = UDim2.new(0, 2, 0, 3),
 		Parent = logo,
 	})
 
@@ -226,7 +238,7 @@ else
 		}),
 		Parent = title,
 	})
-	make("UIStroke", { Color = Color3.fromRGB(10, 10, 12), Thickness = 3, Parent = title })
+	make("UIStroke", { Color = Color3.fromRGB(10, 10, 12), Thickness = 1.2, Parent = title })
 
 	-- Blade line under the name, thin at both ends
 	local line = make("Frame", {
@@ -270,7 +282,7 @@ end
 local pressPlay = button("PLAY", ORANGE, {
 	Size = UDim2.fromScale(0.2, 0.08),
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.64),
+	Position = UDim2.fromScale(0.5, 0.68),
 	Font = TITLE_FONT,
 	Parent = background,
 })
