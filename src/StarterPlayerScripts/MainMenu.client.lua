@@ -174,62 +174,114 @@ end
 notifyRemote.OnClientEvent:Connect(toast)
 
 ---------------------------------------------------------------------
--- TITLE (the cool font)
+-- TITLE LOGO
+-- Gothic white lettering with a silver shine, a blade line and katakana underneath.
+-- If you make your own logo image, put its ID in KageConfig.LogoImage and it's used instead.
 ---------------------------------------------------------------------
-local titleShadow = label({
-	Text = KageConfig.GameName,
-	Font = TITLE_FONT,
-	TextColor3 = Color3.fromRGB(120, 20, 10),
-	Size = UDim2.fromScale(0.6, 0.2),
+local logo = make("Frame", {
+	Size = UDim2.fromScale(0.62, 0.34),
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0.5, 6, 0.32, 6),
+	Position = UDim2.fromScale(0.5, 0.33),
+	BackgroundTransparency = 1,
 	Parent = background,
 })
 
-local title = label({
-	Text = KageConfig.GameName,
-	Font = TITLE_FONT,
-	Size = UDim2.fromScale(0.6, 0.2),
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.32),
-	Parent = background,
-}, nil)
-make("UIGradient", {
-	Rotation = 90,
-	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 230, 120)),
-		ColorSequenceKeypoint.new(0.5, ORANGE),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 40, 20)),
-	}),
-	Parent = title,
-})
-make("UIStroke", { Color = Color3.fromRGB(20, 5, 0), Thickness = 3, Parent = title })
+local title -- the part that sways
 
-local subtitle = label({
-	Text = "影  —  THE PATH OF THE SHADOW",
-	Font = UI_FONT,
-	TextColor3 = GREY,
-	Size = UDim2.fromScale(0.5, 0.04),
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.44),
-	Parent = background,
-})
+if KageConfig.LogoImage ~= "" then
+	title = make("ImageLabel", {
+		Image = KageConfig.LogoImage,
+		ScaleType = Enum.ScaleType.Fit,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Parent = logo,
+	})
+else
+	local LOGO_FONT = KageConfig.LogoFont
+
+	-- Soft dark glow behind the letters
+	label({
+		Text = KageConfig.GameName,
+		Font = LOGO_FONT,
+		TextColor3 = Color3.fromRGB(0, 0, 0),
+		TextTransparency = 0.35,
+		Size = UDim2.fromScale(1, 0.72),
+		Position = UDim2.new(0, 5, 0, 7),
+		Parent = logo,
+	})
+
+	title = label({
+		Text = KageConfig.GameName,
+		Font = LOGO_FONT,
+		Size = UDim2.fromScale(1, 0.72),
+		Parent = logo,
+	})
+	local shine = make("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(235, 235, 240)),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(150, 150, 160)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 230, 235)),
+		}),
+		Parent = title,
+	})
+	make("UIStroke", { Color = Color3.fromRGB(10, 10, 12), Thickness = 3, Parent = title })
+
+	-- Blade line under the name, thin at both ends
+	local line = make("Frame", {
+		Size = UDim2.fromScale(0.86, 0.025),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.74),
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		Parent = logo,
+	})
+	make("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.15, 0),
+			NumberSequenceKeypoint.new(0.85, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = line,
+	})
+
+	label({
+		Text = KageConfig.LogoKatakana,
+		Font = UI_FONT,
+		TextColor3 = Color3.fromRGB(225, 225, 230),
+		Size = UDim2.fromScale(0.4, 0.16),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.8),
+		Parent = logo,
+	})
+
+	-- A shine that sweeps across the letters
+	task.spawn(function()
+		while title.Parent do
+			shine.Offset = Vector2.new(0, -1)
+			tween(shine, 2.5, { Offset = Vector2.new(0, 1) }, Enum.EasingStyle.Sine)
+			task.wait(4)
+		end
+	end)
+end
 
 local pressPlay = button("PLAY", ORANGE, {
 	Size = UDim2.fromScale(0.2, 0.08),
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.62),
+	Position = UDim2.fromScale(0.5, 0.64),
 	Font = TITLE_FONT,
 	Parent = background,
 })
 
--- Title glow pulse
+-- Logo slowly sways
 task.spawn(function()
 	while title.Parent do
-		tween(title, 1.2, { Rotation = 1.5 }, Enum.EasingStyle.Sine)
-		task.wait(1.2)
-		tween(title, 1.2, { Rotation = -1.5 }, Enum.EasingStyle.Sine)
-		task.wait(1.2)
+		tween(title, 1.6, { Rotation = 1 }, Enum.EasingStyle.Sine)
+		task.wait(1.6)
+		tween(title, 1.6, { Rotation = -1 }, Enum.EasingStyle.Sine)
+		task.wait(1.6)
 	end
 end)
 
@@ -505,9 +557,7 @@ local function showScreen(screen)
 		s.Visible = s == screen
 	end
 	local onTitle = screen == nil
-	title.Visible = onTitle
-	titleShadow.Visible = onTitle
-	subtitle.Visible = onTitle
+	logo.Visible = onTitle
 	pressPlay.Visible = onTitle
 end
 

@@ -4,7 +4,14 @@
 local KageConfig = {}
 
 KageConfig.GameName = "KAGE"
-KageConfig.TitleFont = Enum.Font.Bangers -- the font used for the game's name
+KageConfig.TitleFont = Enum.Font.Bangers -- headings and big buttons
+
+-- The logo on the title screen
+KageConfig.LogoFont = Enum.Font.GrenzeGotisch -- sharp gothic letters
+KageConfig.LogoKatakana = "カ　ゲ" -- "Kage" in katakana, under the name
+-- Made your own logo picture? Upload it as a Decal and paste its ID here, e.g. "rbxassetid://123456".
+-- It replaces the text logo.
+KageConfig.LogoImage = ""
 
 ---------------------------------------------------------------------
 -- SLOTS
