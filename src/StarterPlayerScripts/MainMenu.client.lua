@@ -15,6 +15,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local KageConfig = require(ReplicatedStorage:WaitForChild("KageConfig"))
 local SpecialConfig = require(ReplicatedStorage:WaitForChild("SpecialConfig"))
+local PixelIcons = require(ReplicatedStorage:WaitForChild("PixelIcons"))
 local remotes = ReplicatedStorage:WaitForChild("KageRemotes")
 local request = remotes:WaitForChild("Request", 15)
 if not request then
@@ -782,8 +783,21 @@ for _, faction in KageConfig.Factions do
 		Position = UDim2.fromScale(0.5, 0.08),
 		Parent = card,
 	})
-	local hasIcon = type(faction.Icon) == "string" and faction.Icon ~= ""
-	if hasIcon then
+	local hasPicture = type(faction.Icon) == "string" and faction.Icon ~= ""
+	local hasPixels = not hasPicture and PixelIcons.Icons[faction.PixelIcon or ""] ~= nil
+	local hasIcon = hasPicture or hasPixels
+	if hasPixels then
+		local rows = PixelIcons.Icons[faction.PixelIcon].Rows
+		local holder = make("Frame", {
+			Size = UDim2.fromScale(0.36 * #rows[1] / #rows, 0.36),
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromScale(0.5, 0.27),
+			BackgroundTransparency = 1,
+			Parent = card,
+		})
+		PixelIcons.Draw(faction.PixelIcon, holder)
+	elseif hasPicture then
 		-- Round picture under the name (set Icon in KageConfig.Factions)
 		local frame = make("Frame", {
 			Size = UDim2.fromScale(0.36, 0.36),

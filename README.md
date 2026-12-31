@@ -23,6 +23,7 @@ A Naruto-inspired Roblox RPG. Code is synced into Studio with Rojo (`rojo serve`
 |---|---|
 | `ReplicatedStorage/KageConfig.lua` | Game name, font, slots, factions, chakra, chakra natures |
 | `ReplicatedStorage/SpecialConfig.lua` | Rarities, odds and every Special's effects |
+| `ReplicatedStorage/PixelIcons.lua` | Pixel art for the Shinobi and Akatsuki cards |
 | `ServerScriptService/PlayerData.lua` | Saving (DataStore `Kage_PlayerData_v1`) |
 | `ServerScriptService/SlotServer.server.lua` | Slots, faction pick, spins, spawning, chakra |
 | `StarterPlayerScripts/MainMenu.client.lua` | Title, slot, faction and spin screens + HUD |

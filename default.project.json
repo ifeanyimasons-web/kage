@@ -6,7 +6,8 @@
       "$className": "ReplicatedStorage",
       "$ignoreUnknownInstances": true,
       "KageConfig": { "$path": "src/ReplicatedStorage/KageConfig.lua" },
-      "SpecialConfig": { "$path": "src/ReplicatedStorage/SpecialConfig.lua" }
+      "SpecialConfig": { "$path": "src/ReplicatedStorage/SpecialConfig.lua" },
+      "PixelIcons": { "$path": "src/ReplicatedStorage/PixelIcons.lua" }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
