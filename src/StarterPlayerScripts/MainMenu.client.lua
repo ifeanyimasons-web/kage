@@ -8,13 +8,19 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
+print("[KAGE] Menu starting")
+
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local KageConfig = require(ReplicatedStorage:WaitForChild("KageConfig"))
 local SpecialConfig = require(ReplicatedStorage:WaitForChild("SpecialConfig"))
 local remotes = ReplicatedStorage:WaitForChild("KageRemotes")
-local request = remotes:WaitForChild("Request")
+local request = remotes:WaitForChild("Request", 15)
+if not request then
+	warn("[KAGE] SlotServer never made KageRemotes.Request. Is SlotServer in ServerScriptService and error-free?")
+	request = remotes:WaitForChild("Request")
+end
 local notifyRemote = remotes:WaitForChild("Notify")
 
 local TITLE_FONT = KageConfig.TitleFont
@@ -125,7 +131,7 @@ blur.Parent = Lighting
 
 local background = make("Frame", {
 	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = DARK,
+	BackgroundColor3 = WHITE, -- the gradient below multiplies this, so it must be white
 	Parent = gui,
 }, {
 	make("UIGradient", {
@@ -926,3 +932,4 @@ spinBack.Activated:Connect(function()
 end)
 
 showScreen(nil)
+print("[KAGE] Menu ready")
