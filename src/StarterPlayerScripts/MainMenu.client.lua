@@ -782,15 +782,34 @@ for _, faction in KageConfig.Factions do
 		Position = UDim2.fromScale(0.5, 0.08),
 		Parent = card,
 	})
+	local hasIcon = type(faction.Icon) == "string" and faction.Icon ~= ""
+	if hasIcon then
+		-- Round picture under the name (set Icon in KageConfig.Factions)
+		local frame = make("Frame", {
+			Size = UDim2.fromScale(0.36, 0.36),
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromScale(0.5, 0.27),
+			BackgroundColor3 = Color3.fromRGB(10, 10, 12),
+			Parent = card,
+		}, { make("UICorner", { CornerRadius = UDim.new(1, 0) }), stroke(faction.Color, 3) })
+		make("ImageLabel", {
+			Image = faction.Icon,
+			ScaleType = Enum.ScaleType.Crop,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			Parent = frame,
+		}, { make("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	end
 	label({
 		Text = faction.Description,
 		Font = BODY_FONT,
 		TextWrapped = true,
-		Size = UDim2.fromScale(0.85, 0.4),
+		Size = UDim2.fromScale(0.85, hasIcon and 0.14 or 0.4),
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.32),
+		Position = UDim2.fromScale(0.5, hasIcon and 0.65 or 0.32),
 		Parent = card,
-	}, nil)
+	})
 	local choose = button("CHOOSE", faction.Color, {
 		Size = UDim2.fromScale(0.7, 0.12),
 		AnchorPoint = Vector2.new(0.5, 0),

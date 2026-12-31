@@ -28,17 +28,21 @@ KageConfig.SpinCooldown = 1.5 -- seconds between spins
 
 ---------------------------------------------------------------------
 -- FACTIONS (picked once per slot)
+-- Icon: the round picture on the faction card. Upload your image as a Decal,
+-- then paste its ID here, e.g. Icon = "rbxassetid://123456". Leave "" for no picture.
 ---------------------------------------------------------------------
 KageConfig.Factions = {
 	{
 		Name = "Shinobi",
 		Description = "A ninja of the Hidden Villages. Protect your village and rise to become Kage.",
 		Color = Color3.fromRGB(80, 170, 255),
+		Icon = "",
 	},
 	{
 		Name = "Akatsuki",
 		Description = "A rogue ninja of the Akatsuki. Hunt the tailed beasts and bend the world to your will.",
 		Color = Color3.fromRGB(220, 40, 50),
+		Icon = "",
 	},
 }
 
