@@ -230,6 +230,8 @@ else
 		Font = LOGO_FONT,
 		TextColor3 = Color3.fromRGB(0, 0, 0),
 		TextTransparency = 0.35,
+		TextScaled = false,
+		TextSize = 100,
 		Size = UDim2.fromScale(1, 0.72),
 		Position = UDim2.new(0, 2, 0, 3),
 		Parent = logo,
@@ -238,6 +240,9 @@ else
 	title = label({
 		Text = KageConfig.GameName,
 		Font = LOGO_FONT,
+		-- Fixed size (not TextScaled): UIScale only enlarges fixed-size text past 100 pixels
+		TextScaled = false,
+		TextSize = 100,
 		Size = UDim2.fromScale(1, 0.72),
 		Parent = logo,
 	})
@@ -255,7 +260,7 @@ else
 
 	-- Blade line under the name, thin at both ends
 	local line = make("Frame", {
-		Size = UDim2.fromScale(0.86, 0.025),
+		Size = UDim2.fromScale(0.86, 0.015),
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.74),
 		BackgroundColor3 = WHITE,
@@ -276,6 +281,8 @@ else
 		Text = LOGO_KATAKANA,
 		Font = UI_FONT,
 		TextColor3 = Color3.fromRGB(225, 225, 230),
+		TextScaled = false,
+		TextSize = 20,
 		Size = UDim2.fromScale(0.4, 0.16),
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.8),
