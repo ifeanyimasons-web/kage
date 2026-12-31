@@ -23,7 +23,16 @@ if not request then
 end
 local notifyRemote = remotes:WaitForChild("Notify")
 
-local TITLE_FONT = KageConfig.TitleFont
+-- Fallbacks, in case Studio has an older KageConfig without these settings
+local LOGO_IMAGE = KageConfig.LogoImage or ""
+local LOGO_SIZE = KageConfig.LogoSize or 0.8
+local LOGO_FONT = KageConfig.LogoFont or Enum.Font.Antique
+local LOGO_KATAKANA = KageConfig.LogoKatakana or "カ　ゲ"
+if KageConfig.LogoSize == nil then
+	warn("[KAGE] KageConfig in Studio is out of date. Make sure Rojo is connected and synced.")
+end
+
+local TITLE_FONT = KageConfig.TitleFont or Enum.Font.Bangers
 local UI_FONT = Enum.Font.GothamBold
 local BODY_FONT = Enum.Font.Gotham
 
@@ -197,7 +206,7 @@ local logoScale = make("UIScale", { Parent = logo })
 local function fitLogo()
 	local view = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 	-- Up to 80% of the screen width and 44% of its height
-	logoScale.Scale = math.max(0.5, math.min(view.X * KageConfig.LogoSize / LOGO_W, view.Y * 0.44 / LOGO_H))
+	logoScale.Scale = math.max(0.5, math.min(view.X * LOGO_SIZE / LOGO_W, view.Y * 0.44 / LOGO_H))
 end
 fitLogo()
 if workspace.CurrentCamera then
@@ -206,17 +215,15 @@ end
 
 local title -- the part that sways
 
-if KageConfig.LogoImage ~= "" then
+if LOGO_IMAGE ~= "" then
 	title = make("ImageLabel", {
-		Image = KageConfig.LogoImage,
+		Image = LOGO_IMAGE,
 		ScaleType = Enum.ScaleType.Fit,
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
 		Parent = logo,
 	})
 else
-	local LOGO_FONT = KageConfig.LogoFont
-
 	-- Soft dark glow behind the letters
 	label({
 		Text = KageConfig.GameName,
@@ -266,7 +273,7 @@ else
 	})
 
 	label({
-		Text = KageConfig.LogoKatakana,
+		Text = LOGO_KATAKANA,
 		Font = UI_FONT,
 		TextColor3 = Color3.fromRGB(225, 225, 230),
 		Size = UDim2.fromScale(0.4, 0.16),
