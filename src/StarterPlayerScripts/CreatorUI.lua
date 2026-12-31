@@ -659,12 +659,10 @@ local function hairPicture(card, name)
 	camera.Parent = view
 	view.CurrentCamera = camera
 	local skin, hair = CharacterBuilder.GetColors(look)
-	local head = Instance.new("Part")
-	head.Size = Vector3.new(1.2, 1.2, 1.2)
-	head.Color = skin
-	head.Material = Enum.Material.SmoothPlastic
-	head.CFrame = CFrame.new()
-	head.Parent = view
+	for _, part in CharacterBuilder.HeadParts(skin, CFrame.new()) do
+		part.Anchored = true
+		part.Parent = view
+	end
 	for _, part in CharacterBuilder.HairParts(look.Gender, name, hair, CFrame.new()) do
 		part.Anchored = true
 		part.Parent = view
@@ -723,7 +721,7 @@ addStep({
 			render(true)
 		end)
 		heading("EYES")
-		pixelCards("Eyes", FaceArt.Eyes, "Eyes", 3, 94, { W = 24, H = 9, Label = "EYES" })
+		pixelCards("Eyes", FaceArt.Eyes, "Eyes", 3, 94, { W = 62, H = 28, Label = "EYES" })
 	end,
 	Detail = function()
 		return { Title = look.Eyes, Sub = "EYES  ·  " .. look.EyeColor:upper() }
@@ -736,7 +734,7 @@ addStep({
 	Text = "Pick a nose.",
 	CloseUp = true,
 	Draw = function()
-		pixelCards("Noses", FaceArt.Noses, "Nose", 3, 116, { W = 12, H = 8, Label = "NOSE" })
+		pixelCards("Noses", FaceArt.Noses, "Nose", 3, 116, { W = 26, H = 16, Label = "NOSE" })
 	end,
 	Detail = function()
 		return { Title = look.Nose, Sub = "NOSE" }
@@ -749,7 +747,7 @@ addStep({
 	Text = "Pick a mouth.",
 	CloseUp = true,
 	Draw = function()
-		pixelCards("Mouths", FaceArt.Mouths, "Mouth", 2, 110, { W = 16, H = 7, Label = "MOUTH" })
+		pixelCards("Mouths", FaceArt.Mouths, "Mouth", 2, 110, { W = 34, H = 16, Label = "MOUTH" })
 	end,
 	Detail = function()
 		return { Title = look.Mouth, Sub = "MOUTH" }
@@ -782,7 +780,7 @@ addStep({
 	Text = "Marks on your face.",
 	CloseUp = true,
 	Draw = function()
-		pixelCards("Marks", CreatorConfig.Marks, "Mark", 2, 150, { W = 24, H = 12, Label = "MARKS" })
+		pixelCards("Marks", CreatorConfig.Marks, "Mark", 2, 150, { W = 64, H = 32, Label = "MARKS" })
 	end,
 	Detail = function()
 		local mark = CreatorConfig.Find(CreatorConfig.Marks, look.Mark)

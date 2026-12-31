@@ -102,31 +102,50 @@ PixelIcons.Icons = {
 
 -- Draws rows of letters into parent, on a grid of gridWidth x gridHeight pixels.
 -- offsetX / offsetY move the drawing inside that grid.
-function PixelIcons.DrawRows(rows, palette, parent, gridWidth, gridHeight, offsetX, offsetY)
+-- overlap: extra screen pixels on every frame, hides gaps between them (1 if left out)
+function PixelIcons.DrawRows(rows, palette, parent, gridWidth, gridHeight, offsetX, offsetY, overlap)
 	offsetX = offsetX or 0
 	offsetY = offsetY or 0
+	overlap = overlap or 1
+	local open = {} -- blocks that may still grow down: "first-last" -> { Letter, First, Last, Top, Bottom }
+	local done = {}
 	for y, row in rows do
-		local width = #row
+		local still = {}
 		local x = 1
-		while x <= width do
+		while x <= #row do
 			local letter = row:sub(x, x)
 			local last = x
-			-- Pixels of the same color next to each other share one frame
-			while last < width and row:sub(last + 1, last + 1) == letter do
+			while last < #row and row:sub(last + 1, last + 1) == letter do
 				last += 1
 			end
-			local color = palette[letter]
-			if color then
-				local pixel = Instance.new("Frame")
-				pixel.BorderSizePixel = 0
-				pixel.BackgroundColor3 = color
-				pixel.Position = UDim2.fromScale((offsetX + x - 1) / gridWidth, (offsetY + y - 1) / gridHeight)
-				-- 1 extra screen pixel hides the gaps between frames
-				pixel.Size = UDim2.new((last - x + 1) / gridWidth, 1, 1 / gridHeight, 1)
-				pixel.Parent = parent
+			if palette[letter] then
+				-- Same color and same width as right above: make that block taller instead of adding one
+				local key = x .. "-" .. last
+				local block = open[key]
+				if block and block.Letter == letter then
+					block.Bottom = y
+				else
+					block = { Letter = letter, First = x, Last = last, Top = y, Bottom = y }
+					table.insert(done, block)
+				end
+				still[key] = block
 			end
 			x = last + 1
 		end
+		open = still
+	end
+	for _, block in done do
+		local pixel = Instance.new("Frame")
+		pixel.BorderSizePixel = 0
+		pixel.BackgroundColor3 = palette[block.Letter]
+		pixel.Position = UDim2.fromScale((offsetX + block.First - 1) / gridWidth, (offsetY + block.Top - 1) / gridHeight)
+		pixel.Size = UDim2.new(
+			(block.Last - block.First + 1) / gridWidth,
+			overlap,
+			(block.Bottom - block.Top + 1) / gridHeight,
+			overlap
+		)
+		pixel.Parent = parent
 	end
 end
 
