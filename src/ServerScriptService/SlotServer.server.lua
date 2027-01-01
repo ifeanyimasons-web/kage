@@ -15,6 +15,8 @@ local KageConfig = require(ReplicatedStorage:WaitForChild("KageConfig"))
 local SpecialConfig = require(ReplicatedStorage:WaitForChild("SpecialConfig"))
 local CreatorConfig = require(ReplicatedStorage:WaitForChild("CreatorConfig"))
 local CharacterBuilder = require(ReplicatedStorage:WaitForChild("CharacterBuilder"))
+local CombatConfig = require(ReplicatedStorage:WaitForChild("CombatConfig"))
+local Progress = require(ServerScriptService:WaitForChild("Progress"))
 
 Players.CharacterAutoLoads = false -- you spawn when you press PLAY on a slot
 
@@ -130,7 +132,11 @@ local function applySlot(player, slot)
 	player:SetAttribute("Clan", slot.Clan)
 	player:SetAttribute("ClanAbilities", table.concat(clanEffects.Abilities or {}, ","))
 	player:SetAttribute("Natures", table.concat(slot.Natures or {}, ","))
-	player:SetAttribute("MaxChakra", KageConfig.BaseChakra + (effects.MaxChakra or 0) + (clanEffects.MaxChakra or 0))
+	Progress.Start(player, slot)
+	player:SetAttribute(
+		"MaxChakra",
+		KageConfig.BaseChakra + (effects.MaxChakra or 0) + (clanEffects.MaxChakra or 0) + Progress.BonusChakra(slot)
+	)
 	player:SetAttribute("ChakraRegen", KageConfig.BaseChakraRegen * (effects.ChakraRegen or 1))
 	player:SetAttribute("Intelligence", clanEffects.Intelligence or 0)
 	player:SetAttribute("NinjutsuDamage", (effects.NinjutsuDamage or 1) * (clanEffects.NinjutsuDamage or 1))
@@ -167,6 +173,9 @@ local function clearSlot(player)
 		"Revive",
 		"Jinchuriki",
 	} do
+		player:SetAttribute(name, nil)
+	end
+	for _, name in Progress.Attributes do
 		player:SetAttribute(name, nil)
 	end
 	player:SetAttribute("Slot", nil)
@@ -257,6 +266,8 @@ local function onCharacterAdded(player, character)
 	if not humanoid then
 		return
 	end
+	humanoid.MaxHealth = CombatConfig.MaxHealth(slot and slot.Level)
+	humanoid.Health = humanoid.MaxHealth
 	if slot and slot.Look then
 		CharacterBuilder.Dress(character, slot.Look)
 		local clan = CreatorConfig.GetClan(slot.Clan)

@@ -1,7 +1,8 @@
 -- PlayerData (ModuleScript, ServerScriptService)
 -- Saves each player's slots. Every slot is its own character:
 --   { Faction = "Shinobi", Special = "None", Spins = 10, Natures = { "Fire" }, Created = time,
---     Clan = "Nara", Look = { Gender, Skin, Hair, ... }, Finished = true }
+--     Clan = "Nara", Look = { Gender, Skin, Hair, ... }, Finished = true,
+--     Level = 1, XP = 0, Mission = 1, MissionCount = 0 }
 -- Finished is only true once the player went through the whole character creator.
 -- Slots are saved under string keys "1", "2", "3"... (DataStores need that).
 

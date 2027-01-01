@@ -1,10 +1,11 @@
 -- MainMenu (LocalScript, StarterPlayerScripts)
 -- The KAGE title screen and the save slots. New characters are made in CreatorUI.
--- Also a small in-game HUD (chakra bar + MENU button to go back to your slots).
+-- Also the in-game bars (health, chakra, XP) and the MENU button to go back to your slots.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 
 print("[KAGE] Menu starting")
@@ -82,13 +83,21 @@ local background = make("Frame", {
 	}),
 })
 
--- Toasts (messages at the top)
+-- Toasts (messages at the top). They have their own ScreenGui so they also show while you play.
+local toastGui = make("ScreenGui", {
+	Name = "KageToasts",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 50,
+	Parent = playerGui,
+})
 local toastHolder = make("Frame", {
-	Size = UDim2.new(0.5, 0, 0.3, 0),
-	Position = UDim2.fromScale(0.25, 0.02),
+	AnchorPoint = Vector2.new(0.5, 0),
+	Size = UDim2.new(0.4, 0, 0.3, 0),
+	Position = UDim2.fromScale(0.5, 0.02),
 	BackgroundTransparency = 1,
 	ZIndex = 50,
-	Parent = gui,
+	Parent = toastGui,
 }, {
 	make("UIListLayout", {
 		Padding = UDim.new(0, 6),
@@ -96,7 +105,12 @@ local toastHolder = make("Frame", {
 	}),
 })
 
+local toasts = {} -- the ones on screen, oldest first
+
 local function toast(text, color)
+	if #toasts >= 3 then
+		table.remove(toasts, 1):Destroy()
+	end
 	local item = label({
 		Text = text,
 		Size = UDim2.new(1, 0, 0, 34),
@@ -106,9 +120,15 @@ local function toast(text, color)
 		ZIndex = 50,
 		Parent = toastHolder,
 	})
+	table.insert(toasts, item)
 	corner(8).Parent = item
 	make("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }).Parent = item
 	task.delay(3.5, function()
+		local place = table.find(toasts, item)
+		if not place then
+			return
+		end
+		table.remove(toasts, place)
 		tween(item, 0.4, { TextTransparency = 1, BackgroundTransparency = 1 })
 		task.wait(0.45)
 		item:Destroy()
@@ -300,32 +320,52 @@ local hud = make("ScreenGui", {
 	Parent = playerGui,
 })
 
+-- Bottom left on computers, top left on phones (the walking stick is at the bottom there)
+local onPhone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local bars = make("Frame", {
+	BackgroundTransparency = 1,
+	Size = UDim2.fromOffset(320, 98),
+	AnchorPoint = onPhone and Vector2.new(0, 0) or Vector2.new(0, 1),
+	Position = onPhone and UDim2.fromOffset(12, 6) or UDim2.new(0, 16, 1, -14),
+	Parent = hud,
+}, { make("UIScale", { Scale = onPhone and 0.7 or 1 }) })
+
 local hudInfo = label({
 	Text = "",
 	RichText = true,
 	TextXAlignment = Enum.TextXAlignment.Left,
-	Size = UDim2.new(0, 320, 0, 22),
-	Position = UDim2.new(0, 16, 1, -86),
-	Parent = hud,
+	Size = UDim2.new(1, 0, 0, 22),
+	Parent = bars,
 })
-local chakraBack = make("Frame", {
-	Size = UDim2.new(0, 320, 0, 20),
-	Position = UDim2.new(0, 16, 1, -58),
-	BackgroundColor3 = Color3.fromRGB(20, 20, 30),
-	Parent = hud,
-}, { corner(6), stroke(Color3.fromRGB(0, 0, 0), 2) })
-local chakraFill = make("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(60, 150, 255),
-	Parent = chakraBack,
-}, { corner(6) })
-local chakraText = label({
-	Text = "",
-	Size = UDim2.fromScale(1, 0.9),
-	Position = UDim2.fromScale(0, 0.05),
-	ZIndex = 2,
-	Parent = chakraBack,
-})
+
+local function hudBar(y, height, color)
+	local back = make("Frame", {
+		Size = UDim2.new(1, 0, 0, height),
+		Position = UDim2.fromOffset(0, y),
+		BackgroundColor3 = Color3.fromRGB(20, 20, 30),
+		Parent = bars,
+	}, { corner(6), stroke(Color3.fromRGB(0, 0, 0), 2) })
+	local fill = make("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = color,
+		Parent = back,
+	}, { corner(6) })
+	local text = label({
+		Text = "",
+		Size = UDim2.fromScale(1, 0.9),
+		Position = UDim2.fromScale(0, 0.05),
+		ZIndex = 2,
+		Parent = back,
+	})
+	return function(amount, most, words)
+		fill.Size = UDim2.fromScale(math.clamp(amount / math.max(most, 1), 0, 1), 1)
+		text.Text = words
+	end
+end
+local setHealth = hudBar(28, 22, Color3.fromRGB(214, 54, 60))
+local setChakra = hudBar(56, 20, Color3.fromRGB(60, 150, 255))
+local setXP = hudBar(82, 15, Color3.fromRGB(226, 160, 40))
+
 local menuButton = button("MENU", Color3.fromRGB(40, 36, 44), {
 	Size = UDim2.new(0, 90, 0, 36),
 	AnchorPoint = Vector2.new(1, 0),
@@ -338,10 +378,14 @@ RunService.RenderStepped:Connect(function()
 		return
 	end
 	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local health, maxHealth = humanoid and humanoid.Health or 0, humanoid and humanoid.MaxHealth or 100
+	setHealth(health, maxHealth, ("HEALTH %d / %d"):format(math.ceil(health), maxHealth))
 	local maxChakra = player:GetAttribute("MaxChakra") or 100
 	local chakra = character and character:GetAttribute("Chakra") or 0
-	chakraFill.Size = UDim2.fromScale(math.clamp(chakra / math.max(maxChakra, 1), 0, 1), 1)
-	chakraText.Text = ("CHAKRA %d / %d"):format(math.floor(chakra), maxChakra)
+	setChakra(chakra, maxChakra, ("CHAKRA %d / %d"):format(math.floor(chakra), maxChakra))
+	local level, xp, needed = player:GetAttribute("Level") or 1, player:GetAttribute("XP") or 0, player:GetAttribute("XPNeeded") or 1
+	setXP(xp, needed, ("LEVEL %d  ·  %d / %d XP"):format(level, xp, needed))
 end)
 
 local function refreshHud()
@@ -474,7 +518,7 @@ function renderSlots()
 				Parent = card,
 			})
 			label({
-				Text = finished and ((slot.Clan or "No") .. " clan") or "Not finished yet",
+				Text = finished and ("Level %d  ·  %s clan"):format(slot.Level or 1, slot.Clan or "No") or "Not finished yet",
 				TextColor3 = GREY,
 				Size = UDim2.fromScale(0.8, 0.05),
 				AnchorPoint = Vector2.new(0.5, 0),

@@ -468,7 +468,8 @@ function CharacterBuilder.HairParts(gender, hairName, color, headCFrame)
 end
 
 -- Puts a look on an R6 character. Can be called again to change it.
-function CharacterBuilder.Dress(character, look)
+-- plain: leaves out the painted folds, for enemies (a lot lighter)
+function CharacterBuilder.Dress(character, look, plain)
 	local head = character:FindFirstChild("Head")
 	if not head then
 		return
@@ -520,7 +521,7 @@ function CharacterBuilder.Dress(character, look)
 	end
 	local function shade(name, x, y, z, sx, sy, sz, folds)
 		local body = character:FindFirstChild(name)
-		if not body then
+		if not body or plain then
 			return
 		end
 		local cover = newPart("Block", V(sx, sy, sz), WHITE)

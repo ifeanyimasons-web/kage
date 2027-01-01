@@ -11,13 +11,20 @@
       "CreatorConfig": { "$path": "src/ReplicatedStorage/CreatorConfig.lua" },
       "HairStyles": { "$path": "src/ReplicatedStorage/HairStyles.lua" },
       "FaceArt": { "$path": "src/ReplicatedStorage/FaceArt.lua" },
-      "CharacterBuilder": { "$path": "src/ReplicatedStorage/CharacterBuilder.lua" }
+      "CharacterBuilder": { "$path": "src/ReplicatedStorage/CharacterBuilder.lua" },
+      "CombatConfig": { "$path": "src/ReplicatedStorage/CombatConfig.lua" },
+      "SimpleAnimate": { "$path": "src/ReplicatedStorage/SimpleAnimate.lua" }
     },
     "ServerScriptService": {
       "$className": "ServerScriptService",
       "$ignoreUnknownInstances": true,
       "PlayerData": { "$path": "src/ServerScriptService/PlayerData.lua" },
-      "SlotServer": { "$path": "src/ServerScriptService/SlotServer.server.lua" }
+      "SlotServer": { "$path": "src/ServerScriptService/SlotServer.server.lua" },
+      "Progress": { "$path": "src/ServerScriptService/Progress.lua" },
+      "Combat": { "$path": "src/ServerScriptService/Combat.lua" },
+      "Jutsu": { "$path": "src/ServerScriptService/Jutsu.lua" },
+      "CombatServer": { "$path": "src/ServerScriptService/CombatServer.server.lua" },
+      "EnemyServer": { "$path": "src/ServerScriptService/EnemyServer.server.lua" }
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
@@ -28,7 +35,9 @@
         "UIKit": { "$path": "src/StarterPlayerScripts/UIKit.lua" },
         "NinjaPreview": { "$path": "src/StarterPlayerScripts/NinjaPreview.lua" },
         "CreatorUI": { "$path": "src/StarterPlayerScripts/CreatorUI.lua" },
-        "MainMenu": { "$path": "src/StarterPlayerScripts/MainMenu.client.lua" }
+        "MainMenu": { "$path": "src/StarterPlayerScripts/MainMenu.client.lua" },
+        "CombatEffects": { "$path": "src/StarterPlayerScripts/CombatEffects.lua" },
+        "CombatClient": { "$path": "src/StarterPlayerScripts/CombatClient.client.lua" }
       }
     }
   }
